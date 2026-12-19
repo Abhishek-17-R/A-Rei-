@@ -1,0 +1,36 @@
+{
+  "mss_capture": {
+    "width": 1920,
+    "height": 1200,
+    "capture_ms": 57.77,
+    "array_shape": [
+      1200,
+      1920,
+      4
+    ]
+  },
+  "rapidocr": {
+    "load_s": 0.96,
+    "ocr_1080p_s": 4.554,
+    "lines_detected": 5,
+    "expected_headers_matched": "2/5",
+    "sample_recognized": [
+      "A-REISYSTEMSTATUS:LEVEL2PREPAREMODE",
+      "CORE DAEMON: CONNECTED VIA NAMED PIPE",
+      "EMERGENCY STOP HOTKEY:CTRL + ALT + F12",
+      "MEMORYPOLICY:LOCAL_ONLY DEFAULTACTIVE",
+      "RAMGOVERNOR:AVAILABLEHEADROOMMONITORED"
+    ],
+    "rss_before_mb": 99.2,
+    "rss_after_mb": 140.2
+  },
+  "pymupdf": {
+    "pages": 5,
+    "extracted_chars": 6100,
+    "render_page0_size": [
+      1240,
+      1755
+    ],
+    "extract_and_render_ms": 33.34
+  }
+}

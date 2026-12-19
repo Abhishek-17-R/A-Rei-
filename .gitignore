@@ -1,0 +1,26 @@
+# Python & Virtual Environments
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Phase 0 Downloaded Models, Caches & Benchmark Temp Artifacts
+.phase0-cache/
+*.gguf
+*.bin
+*.onnx
+*.tar.gz
+*.zip
+
+# Local Databases, Secrets & Personal Logs
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+.env
+.env.*
+*.key
+*.pem
+logs/

@@ -1,0 +1,21 @@
+{
+  "installed_package_count": 56,
+  "forbidden_gpu_cuda_packages": [],
+  "measured_sizes_mb": {
+    "python312_phase0_venv_total_mb": 850.42,
+    "rapidocr_pkg_and_models_mb": 15.63,
+    "openwakeword_pkg_and_models_mb": 9.12,
+    "llama_cpp_cpu_extracted_mb": 69.2,
+    "llama_cpp_vulkan_extracted_mb": 76.75,
+    "model_qwen25_1_5b_q4km_mb": 1065.56,
+    "model_qwen25_3b_q4km_mb": 2007.42,
+    "piper_voice_lessac_medium_mb": 60.28,
+    "faster_whisper_cached_models_mb": 604.51
+  },
+  "measured_sizes_gb": {
+    "python312_phase0_venv_gb": 0.83,
+    "llama_cpp_cpu_plus_3b_gb": 2.028,
+    "speech_piper_plus_whisper_gb": 0.649,
+    "total_measured_phase0_stack_gb": 3.508
+  }
+}

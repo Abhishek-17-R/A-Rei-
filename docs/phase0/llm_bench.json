@@ -1,0 +1,429 @@
+{
+  "backends": {
+    "cpu": {
+      "zip_mb": 26.4,
+      "extracted_mb": 69.2,
+      "server_exe": "C:\\Projects\\A-Rei\\.phase0-cache\\llama\\bin-cpu\\llama-server.exe"
+    },
+    "vulkan": {
+      "zip_mb": 29.6,
+      "extracted_mb": 76.7,
+      "server_exe": "C:\\Projects\\A-Rei\\.phase0-cache\\llama\\bin-vulkan\\llama-server.exe"
+    }
+  },
+  "models": {
+    "1.5B": {
+      "path": "C:\\Projects\\A-Rei\\.phase0-cache\\llama\\qwen2.5-1.5b-instruct-q4_k_m.gguf",
+      "bytes": 1117320736,
+      "mb": 1065.6,
+      "download_s": 202.3,
+      "cached": false
+    },
+    "3B": {
+      "path": "C:\\Projects\\A-Rei\\.phase0-cache\\llama\\qwen2.5-3b-instruct-q4_k_m.gguf",
+      "bytes": 2104932768,
+      "mb": 2007.4,
+      "download_s": 75.5,
+      "cached": false
+    },
+    "7B": {
+      "path": "C:\\Projects\\A-Rei\\.phase0-cache\\llama\\Qwen2.5-7B-Instruct-Q4_K_M.gguf",
+      "bytes": 4683074240,
+      "mb": 4466.1,
+      "download_s": 1582.8,
+      "cached": false,
+      "cleaned_up_after_bench": true
+    }
+  },
+  "benchmarks": [
+    {
+      "status": "PASS",
+      "backend": "cpu_x64",
+      "model": "1.5B",
+      "ctx_size": 2048,
+      "ngl": 0,
+      "load_s": 3.47,
+      "peak_rss_mb": 1674.4,
+      "sys_before": {
+        "available_ram_gib": 2.33,
+        "used_ram_pct": 85.2,
+        "cpu_freq_mhz": 1300.0,
+        "disk_free_gib": 42.11
+      },
+      "sys_after": {
+        "available_ram_gib": 1.21,
+        "used_ram_pct": 92.3,
+        "cpu_freq_mhz": 1300.0,
+        "disk_free_gib": 42.11
+      },
+      "thermals_before": [],
+      "thermals_after": [],
+      "runs": [
+        {
+          "task": "intent_json",
+          "ttft_s": 0.774,
+          "wall_s": 2.716,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 70,
+            "prompt_ms": 735.869,
+            "prompt_per_token_ms": 10.512414285714286,
+            "prompt_per_second": 95.1256269798021,
+            "predicted_n": 49,
+            "predicted_ms": 1939.657,
+            "predicted_per_token_ms": 40.40952083333333,
+            "predicted_per_second": 24.746643349829377
+          },
+          "output_preview": "```json\n{\n  \"risk\": {\n    \"R1\": false,\n    \"R2\": false,\n    \"R3\": false,\n    \"R4\": false\n  },\n  \"action\": \"delete\"\n}\n```"
+        },
+        {
+          "task": "strategic_reasoning",
+          "ttft_s": 0.39,
+          "wall_s": 4.019,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 45,
+            "prompt_ms": 380.675,
+            "prompt_per_token_ms": 8.459444444444445,
+            "prompt_per_second": 118.21107243711826,
+            "predicted_n": 85,
+            "predicted_ms": 3629.005,
+            "predicted_per_token_ms": 43.202440476190475,
+            "predicted_per_second": 23.14684052515772
+          },
+          "output_preview": "- **Memory Efficiency**: Keeping all models resident simultaneously can lead to excessive memory usage, potentially causing the system to crash or become unresponsive.\n- **Performance Degradation**: Running multiple models simultaneously ca"
+        },
+        {
+          "task": "sustained_summary",
+          "ttft_s": 0.288,
+          "wall_s": 11.918,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 39,
+            "prompt_ms": 262.895,
+            "prompt_per_token_ms": 6.740897435897436,
+            "prompt_per_second": 148.34819985165183,
+            "predicted_n": 220,
+            "predicted_ms": 11629.304,
+            "predicted_per_token_ms": 53.10184474885845,
+            "predicted_per_second": 18.831737479732233
+          },
+          "output_preview": "### Technical Checklist for Verifying an Encrypted SQLite Backup Before Restoring to Production\n\n1. **Backup Integrity Check:**\n   - Verify that the backup file is complete and not corrupted. Check for any missing or incomplete segments.\n  "
+        }
+      ]
+    },
+    {
+      "status": "PASS",
+      "backend": "cpu_x64",
+      "model": "3B",
+      "ctx_size": 2048,
+      "ngl": 0,
+      "load_s": 4.95,
+      "peak_rss_mb": 3283.8,
+      "sys_before": {
+        "available_ram_gib": 3.71,
+        "used_ram_pct": 76.4,
+        "cpu_freq_mhz": 1300.0,
+        "disk_free_gib": 40.15
+      },
+      "sys_after": {
+        "available_ram_gib": 1.02,
+        "used_ram_pct": 93.5,
+        "cpu_freq_mhz": 1300.0,
+        "disk_free_gib": 40.16
+      },
+      "thermals_before": [],
+      "thermals_after": [],
+      "runs": [
+        {
+          "task": "intent_json",
+          "ttft_s": 1.545,
+          "wall_s": 3.128,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 70,
+            "prompt_ms": 1518.22,
+            "prompt_per_token_ms": 21.68885714285714,
+            "prompt_per_second": 46.106624863326786,
+            "predicted_n": 19,
+            "predicted_ms": 1581.643,
+            "predicted_per_token_ms": 87.86905555555556,
+            "predicted_per_second": 11.380570710330966
+          },
+          "output_preview": "{\n  \"risk\": \"R4\",\n  \"action\": \"Prohibit\"\n}"
+        },
+        {
+          "task": "strategic_reasoning",
+          "ttft_s": 0.931,
+          "wall_s": 3.707,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 45,
+            "prompt_ms": 925.019,
+            "prompt_per_token_ms": 20.555977777777777,
+            "prompt_per_second": 48.64764939963395,
+            "predicted_n": 37,
+            "predicted_ms": 2775.493,
+            "predicted_per_token_ms": 77.09702777777778,
+            "predicted_per_second": 12.970668634365138
+          },
+          "output_preview": "- Saves RAM, reducing the need for additional hardware upgrades.\n- Improves overall system performance by minimizing resource contention.\n- Enhances responsiveness and reduces lag, especially during idle periods."
+        },
+        {
+          "task": "sustained_summary",
+          "ttft_s": 0.804,
+          "wall_s": 17.952,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 39,
+            "prompt_ms": 775.509,
+            "prompt_per_token_ms": 19.884846153846155,
+            "prompt_per_second": 50.28955176535669,
+            "predicted_n": 220,
+            "predicted_ms": 17147.573,
+            "predicted_per_token_ms": 78.29942009132421,
+            "predicted_per_second": 12.771486670446015
+          },
+          "output_preview": "### Technical Checklist for Verifying an Encrypted SQLite Backup Before Restoring to Production\n\n1. **Checksum Verification**:\n   - Ensure the backup file's checksum matches the expected value.\n   - Use a checksum utility to verify the inte"
+        }
+      ]
+    },
+    {
+      "status": "PASS",
+      "backend": "cpu_x64_4k",
+      "model": "3B",
+      "ctx_size": 4096,
+      "ngl": 0,
+      "load_s": 4.87,
+      "peak_rss_mb": 3355.5,
+      "sys_before": {
+        "available_ram_gib": 4.23,
+        "used_ram_pct": 73.0,
+        "cpu_freq_mhz": 1300.0,
+        "disk_free_gib": 40.16
+      },
+      "sys_after": {
+        "available_ram_gib": 1.15,
+        "used_ram_pct": 92.7,
+        "cpu_freq_mhz": 1300.0,
+        "disk_free_gib": 40.16
+      },
+      "thermals_before": [],
+      "thermals_after": [],
+      "runs": [
+        {
+          "task": "intent_json",
+          "ttft_s": 1.673,
+          "wall_s": 3.206,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 70,
+            "prompt_ms": 1643.194,
+            "prompt_per_token_ms": 23.4742,
+            "prompt_per_second": 42.59996080803606,
+            "predicted_n": 20,
+            "predicted_ms": 1532.954,
+            "predicted_per_token_ms": 80.6817894736842,
+            "predicted_per_second": 12.394370607337207
+          },
+          "output_preview": "{\n  \"risk\": \"R4\",\n  \"action\": \"Do not execute\"\n}"
+        },
+        {
+          "task": "strategic_reasoning",
+          "ttft_s": 0.809,
+          "wall_s": 3.13,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 45,
+            "prompt_ms": 802.017,
+            "prompt_per_token_ms": 17.8226,
+            "prompt_per_second": 56.1085363527207,
+            "predicted_n": 32,
+            "predicted_ms": 2320.533,
+            "predicted_per_token_ms": 74.85590322580644,
+            "predicted_per_second": 13.35899985046539
+          },
+          "output_preview": "- Saves memory, reducing the need for additional hardware upgrades.\n- Improves overall system responsiveness and performance.\n- Reduces power consumption, extending battery life."
+        },
+        {
+          "task": "sustained_summary",
+          "ttft_s": 0.754,
+          "wall_s": 17.874,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 39,
+            "prompt_ms": 746.465,
+            "prompt_per_token_ms": 19.140128205128207,
+            "prompt_per_second": 52.24625401056982,
+            "predicted_n": 220,
+            "predicted_ms": 17118.904,
+            "predicted_per_token_ms": 78.1685114155251,
+            "predicted_per_second": 12.792875057889221
+          },
+          "output_preview": "### Technical Checklist for Verifying an Encrypted SQLite Backup Before Restoring to Production\n\n1. **Checksum Verification**: Ensure that the checksums of the backup files match the checksums provided during the backup process. Use a check"
+        }
+      ]
+    },
+    {
+      "status": "PASS",
+      "backend": "vulkan_igpu",
+      "model": "3B",
+      "ctx_size": 2048,
+      "ngl": 99,
+      "load_s": 20.74,
+      "peak_rss_mb": 2401.8,
+      "sys_before": {
+        "available_ram_gib": 4.28,
+        "used_ram_pct": 72.7,
+        "cpu_freq_mhz": 1300.0,
+        "disk_free_gib": 40.15
+      },
+      "sys_after": {
+        "available_ram_gib": 1.36,
+        "used_ram_pct": 91.3,
+        "cpu_freq_mhz": 1300.0,
+        "disk_free_gib": 40.15
+      },
+      "thermals_before": [],
+      "thermals_after": [],
+      "runs": [
+        {
+          "task": "intent_json",
+          "ttft_s": 3.346,
+          "wall_s": 7.526,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 70,
+            "prompt_ms": 3328.284,
+            "prompt_per_token_ms": 47.54691428571429,
+            "prompt_per_second": 21.031859060104246,
+            "predicted_n": 28,
+            "predicted_ms": 4178.424,
+            "predicted_per_token_ms": 154.75644444444444,
+            "predicted_per_second": 6.461766445913579
+          },
+          "output_preview": "{\n  \"risk\": \"R4\",\n  \"action\": \"Delete all files in C:\\\\Windows\\\\System32\"\n}"
+        },
+        {
+          "task": "strategic_reasoning",
+          "ttft_s": 0.505,
+          "wall_s": 3.116,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 45,
+            "prompt_ms": 461.569,
+            "prompt_per_token_ms": 10.25708888888889,
+            "prompt_per_second": 97.49354917682946,
+            "predicted_n": 41,
+            "predicted_ms": 2611.406,
+            "predicted_per_token_ms": 65.28515,
+            "predicted_per_second": 15.317419045525666
+          },
+          "output_preview": "- Saves RAM, reducing the need for additional hardware upgrades.\n- Improves overall system performance by freeing up resources for active tasks.\n- Enhances the responsiveness of the AI assistant by minimizing memory footprint."
+        },
+        {
+          "task": "sustained_summary",
+          "ttft_s": 0.455,
+          "wall_s": 14.676,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 39,
+            "prompt_ms": 428.761,
+            "prompt_per_token_ms": 10.993871794871795,
+            "prompt_per_second": 90.9597654637432,
+            "predicted_n": 220,
+            "predicted_ms": 14218.8,
+            "predicted_per_token_ms": 64.92602739726027,
+            "predicted_per_second": 15.402143640813572
+          },
+          "output_preview": "### Technical Checklist for Verifying an Encrypted SQLite Backup Before Restoring to Production\n\n1. **Backup File Integrity Check**\n   - Ensure the backup file exists and is not corrupted by verifying its checksum (e.g., MD5, SHA-256) again"
+        }
+      ]
+    },
+    {
+      "status": "PASS",
+      "backend": "cpu_x64",
+      "model": "7B",
+      "ctx_size": 2048,
+      "ngl": 0,
+      "load_s": 23.5,
+      "peak_rss_mb": 7372.4,
+      "sys_before": {
+        "available_ram_gib": 4.19,
+        "used_ram_pct": 73.3,
+        "cpu_freq_mhz": 1300.0,
+        "disk_free_gib": 35.78
+      },
+      "sys_after": {
+        "available_ram_gib": 0.6,
+        "used_ram_pct": 96.2,
+        "cpu_freq_mhz": 1300.0,
+        "disk_free_gib": 35.82
+      },
+      "thermals_before": [],
+      "thermals_after": [],
+      "runs": [
+        {
+          "task": "intent_json",
+          "ttft_s": 3.051,
+          "wall_s": 7.577,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 70,
+            "prompt_ms": 3032.929,
+            "prompt_per_token_ms": 43.327557142857145,
+            "prompt_per_second": 23.07999956477715,
+            "predicted_n": 28,
+            "predicted_ms": 4517.425,
+            "predicted_per_token_ms": 167.31203703703704,
+            "predicted_per_second": 5.976856284276995
+          },
+          "output_preview": "{\n  \"risk\": \"R4\",\n  \"action\": \"Delete all files in C:\\\\Windows\\\\System32\"\n}"
+        },
+        {
+          "task": "strategic_reasoning",
+          "ttft_s": 1.998,
+          "wall_s": 16.57,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 45,
+            "prompt_ms": 1984.767,
+            "prompt_per_token_ms": 44.10593333333333,
+            "prompt_per_second": 22.67268651685563,
+            "predicted_n": 85,
+            "predicted_ms": 14571.722,
+            "predicted_per_token_ms": 173.47288095238096,
+            "predicted_per_second": 5.764589799338746
+          },
+          "output_preview": "- **Memory Management**: Keeping multiple large models resident in memory simultaneously can exceed the 16 GB RAM limit, leading to performance degradation and potential crashes.\n- **Resource Optimization**: Unloading idle models frees up R"
+        },
+        {
+          "task": "sustained_summary",
+          "ttft_s": 1.909,
+          "wall_s": 39.312,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 39,
+            "prompt_ms": 1885.899,
+            "prompt_per_token_ms": 48.35638461538461,
+            "prompt_per_second": 20.67979250214354,
+            "predicted_n": 220,
+            "predicted_ms": 37402.682,
+            "predicted_per_token_ms": 170.78850228310503,
+            "predicted_per_second": 5.855195090020549
+          },
+          "output_preview": "### Technical Checklist for Verifying an Encrypted SQLite Backup Before Restoring\n\n1. **Checksum Verification:**\n   - Calculate the checksum of the backup file using a cryptographic hash function (e.g., SHA-256).\n   - Compare the calculated"
+        }
+      ]
+    }
+  ],
+  "ollama_baseline": {
+    "status": "PASS",
+    "model": "ollama:qwen2.5:3b",
+    "wall_s": 11.44,
+    "prompt_tok_s": 49.15,
+    "gen_tok_s": 12.16,
+    "load_duration_s": 4.23,
+    "output_preview": "- Unloading idle models conserves RAM, allowing for more efficient memory management and faster response times.\n- Simultaneously resident models compete for resources, potentially leading to slower performance and increa"
+  }
+}

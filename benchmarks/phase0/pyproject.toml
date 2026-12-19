@@ -1,0 +1,20 @@
+[project]
+name = "a-rei-phase0-benchmarks"
+version = "0.1.0"
+description = "Phase 0 hardware, dependency, database, and model validation suite for A-Rei"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "psutil>=6.0.0",
+    "sqlcipher3-binary>=0.5.4",
+    "sqlite-vec>=0.1.6",
+    "faster-whisper>=1.1.0",
+    "av>=11,<16",
+    "piper-tts>=1.2.0",
+    "openwakeword>=0.6.0",
+    "onnxruntime>=1.19.0",
+    "rapidocr-onnxruntime>=1.3.24",
+    "pymupdf>=1.24.0",
+    "pillow>=10.4.0",
+    "mss>=9.0.1",
+    "httpx>=0.27.0",
+]

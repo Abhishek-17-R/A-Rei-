@@ -1,0 +1,54 @@
+{
+  "system_before": {
+    "total_gib": 15.69,
+    "available_gib": 3.09,
+    "percent_used": 80.3
+  },
+  "piper": {
+    "model": "en_US-lessac-medium",
+    "model_disk_mb": 60.3,
+    "load_s": 1.173,
+    "synth_s": 0.767,
+    "audio_duration_s": 5.538,
+    "rtf": 0.138,
+    "rss_before_mb": 37.5,
+    "rss_after_mb": 231.5
+  },
+  "faster_whisper_base.en": {
+    "model": "base.en",
+    "compute_type": "int8",
+    "load_s": 1.861,
+    "transcribe_s": 1.248,
+    "audio_duration_s": 5.538,
+    "rtf": 0.225,
+    "rss_before_mb": 89.4,
+    "rss_after_mb": 253.2,
+    "transcript": "A Ray Security Check Complete, Owner Approval is required before executing external actions."
+  },
+  "faster_whisper_small.en": {
+    "model": "small.en",
+    "compute_type": "int8",
+    "load_s": 2.687,
+    "transcribe_s": 4.171,
+    "audio_duration_s": 5.538,
+    "rtf": 0.753,
+    "rss_before_mb": 133.8,
+    "rss_after_mb": 459.3,
+    "transcript": "Array security check complete. Owner approval is required before executing external actions."
+  },
+  "openwakeword": {
+    "model": "hey_jarvis (onnx)",
+    "load_s": 0.125,
+    "50_frames_4s_audio_wall_s": 0.134,
+    "ms_per_80ms_frame": 2.68,
+    "cpu_time_for_4s_audio_s": 0.125,
+    "est_single_core_duty_pct": 3.12,
+    "rss_before_mb": 222.2,
+    "rss_after_mb": 255.4
+  },
+  "system_after": {
+    "total_gib": 15.69,
+    "available_gib": 2.97,
+    "percent_used": 81.1
+  }
+}
