@@ -29,16 +29,20 @@ All foundational architectural decisions (**D-01 through D-10**) are locked in [
 
 ---
 
-## 3. Phase 0 Technical Validation Outcomes (`V-01` through `V-06`)
+## 3. Phase 0 Technical Validation Outcomes (`V-01` through `V-06`) — **ACCEPTED AS CONDITIONAL PASS**
 
-All Phase 0 empirical validations have been executed on the target Windows 11 laptop (`13th Gen i5-1335U`, `15.69 GiB RAM`, `Intel Iris Xe`). Full measured evidence is recorded in `C:\Projects\A-Rei\docs\phase0\phase0-report.md`.
+All Phase 0 empirical validations have been executed on the target Windows 11 laptop (`13th Gen i5-1335U`, `15.69 GiB RAM`, `Intel Iris Xe`) and accepted by the Owner as **CONDITIONAL PASS** on 19 December 2026. Full measured evidence and reproducibility instructions are in `C:\Projects\A-Rei\docs\phase0\phase0-report.md`.
+
+* **Approved Baseline Local-Model Candidate:** **`3B Q4_K_M`** (`Qwen2.5-3B-Instruct-Q4_K_M`), subject to configurable RAM Governor enforcement (`min_free_ram_for_3b_gib = 3.8 GiB`, `critical_free_ram_unload_gib = 1.5 GiB` / `>=92%` used, `concurrency_mutex_floor_gib = 4.5 GiB`, `5–10 min` idle TTL — provisional until validated under real load). **Vulkan (`Intel Iris Xe`)** remains optional pending stability and cold-start (`20.74 s`) evaluation.
+* **Deterministic PEP Invariant Reinforced:** LLM outputs must never independently authorize or downgrade action risk; Core PEP remains sole authority for `R1–R4` classification.
+* **Phase 1 Toolchain Prerequisite:** Install **Rust (`rustup` / `rustc` / `cargo`) + MSVC C++ Build Tools + Windows SDK** before Tauri v2 development.
 
 | ID | Validation Executed in Phase 0 | Measured Result | Status |
 | :--- | :--- | :--- | :---: |
-| **V-01** | `llama.cpp b13465` benchmarks (`1.5B`, `3B` CPU/Vulkan, `7B` CPU) | `3B Q4_K_M`: `11.4–13.4 tok/s` CPU (`3.21–3.28 GiB` RSS), `15.3–15.4 tok/s` warm Vulkan iGPU (`20.7 s` cold shader load). `7B` consumed `7.20 GiB` RSS (`96.2%` sys RAM) — unsafe as default. | **PASS** |
-| **V-02** | Speech (`Piper`, `faster-whisper`, `openWakeWord`), Vision/OCR & Concurrent Stress | All speech/OCR + concurrent `3B` (`3.59 GiB` combined AI RSS) passed after pinning `av>=11,<16`. Local VLM weights deferred to Phase 3; `RapidOCR` merged spacing on tight dark-mode monospace fonts. | **CONDITIONAL PASS** |
-| **V-03** | `SQLCipher` + `FTS5` + `sqlite-vec` + CPU-only `Python 3.12` deps | `sqlcipher3-binary` lacks Windows wheels; **`sqlcipher3-wheels 0.5.7`** + `FTS5` + **`sqlite-vec v0.1.9`** passed. `56` CPU-only packages (`0` CUDA/torch). | **PASS (with fixes)** |
-| **V-04** | Clean Phase 0 footprint vs 19–20 GB constraint | Measured Phase 0 stack = **`3.508 GiB` (`3.77 GB`)**; projected full `install_root/` ~10.5–13.5 GB. Final Tauri + Playwright Chromium sizes gated in Phase 1/4. | **CONDITIONAL PASS** |
+| **V-01** | `llama.cpp b13465` benchmarks (`1.5B`, `3B` CPU/Vulkan, `7B` CPU) | `3B Q4_K_M` approved as baseline candidate (`11.4–13.4 tok/s` CPU, `15.3–15.4 tok/s` warm Vulkan optional). `7B` (`7.20 GiB` RSS / `96.2%` RAM) gated `>=7.5 GiB` free. | **PASS** |
+| **V-02** | Speech (`Piper`, `faster-whisper`, `openWakeWord`), Vision/OCR & Concurrent Stress | Speech/OCR + concurrent `3B` (`3.59 GiB` AI RSS) passed with `av>=11,<16` pin. **Preserved Conditional:** Local VLM benchmark deferred to Phase 3; `RapidOCR` whitespace merging on tight dark monospace text retained as open technical issue. | **CONDITIONAL PASS** |
+| **V-03** | `SQLCipher` + `FTS5` + `sqlite-vec` + CPU-only `Python 3.12` deps | `sqlcipher3-binary` lacks Windows wheels; **`sqlcipher3-wheels 0.5.7`** + `FTS5` + **`sqlite-vec v0.1.9`** passed. `56` CPU-only packages (`0` CUDA/torch) locked in `requirements-phase0.lock.txt`. | **PASS (with fixes)** |
+| **V-04** | Clean Phase 0 footprint vs 19–20 GB constraint | Measured Phase 0 stack = **`3.508 GiB` (`3.77 GB`)**; projected full `install_root/` ~10.5–13.5 GB. **Preserved Conditional:** 19–20 GB target remains a measured acceptance gate including final Tauri v2 & Playwright Chromium components. | **CONDITIONAL PASS** |
 | **V-05** | E-Stop hotkey (`Ctrl+Alt+F12` / `F11`) & Windows DPAPI | Both `Ctrl+Alt+F12` and `Ctrl+Alt+F11` **`AVAILABLE`** via `RegisterHotKey`; DPAPI roundtrip `True`. | **PASS** |
 | **V-06** | Windows Hello, Tailscale free tier & Gemini API terms | Windows Hello **`Available`**. Tailscale Personal Free = `\$0` (6 users, unlimited personal devices; CLI not installed yet). Gemini Free Tier may log/use prompts for training. | **PASS** |
 

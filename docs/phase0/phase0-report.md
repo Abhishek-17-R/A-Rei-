@@ -108,11 +108,44 @@
 
 ---
 
-## 8. Final Phase 0 Verdict & Readiness for Phase 1
+## 8. Owner Phase 0 Acceptance & Pre-Phase 1 Clarifications
 
-* **Overall Phase 0 Assessment:** **CONDITIONAL PASS**
-* **Recommendation:** **Ready to proceed to Phase 1 upon explicit Owner authorization**, subject to resolving/tracking these concrete Phase 1 entry actions:
-  1. Install **Rust (`rustup` / `rustc` / `cargo`) + MSVC C++ Build Tools** for Tauri v2.
-  2. Enforce `sqlcipher3-wheels` (not `sqlcipher3-binary`) and `av>=11,<16` in Phase 1 dependencies, plus IPv4/pip fallback handling for `uv` on this network.
-  3. Set Phase 1 default local model target to **`3B Q4_K_M`** (with Vulkan warm-path option + strict RAM Governor `free_ram_floor` check so `7B` cannot launch unless headroom permits).
-  4. Defer local VLM weight benchmarking to Phase 3 entry gate and Playwright Chromium footprint verification to Phase 4 packaging gate.
+* **Overall Phase 0 Assessment:** **CONDITIONAL PASS** *(Accepted by Owner on 19 December 2026; `V-02` and `V-04` intentionally preserved as `CONDITIONAL PASS`)*
+* **Approved Local Model Baseline:** **`3B Q4_K_M`** (`Qwen2.5-3B-Instruct-Q4_K_M` candidate) is approved as the baseline local-model candidate, subject to RAM Governor enforcement and continued validation. **Vulkan (`Intel Iris Xe`)** remains an **optional** acceleration backend pending stability and cold-start evaluation (`20.74 s` cold shader load observed).
+
+### Mandatory Pre-Phase 1 Clarifications & Engineering Rules
+
+1. **Deterministic Core PEP Authority (No LLM Policy Decisions):**
+   * LLM outputs (1.5B, 3B, 7B, or cloud) must **never** independently authorize, evaluate, or downgrade action risk. The deterministic **Core Policy Enforcement Point (PEP)** remains the sole authority for `R1–R4` risk classification and permissions.
+2. **Provisional Real-RAM Governor Thresholds (Configurable & Validated Under Load):**
+   * Based on observed `15.69 GiB` physical RAM and `1.95–4.23 GiB` typical multitasking headroom:
+     * **`min_free_ram_for_1_5b_gib = 2.8 GiB`** (load gate for 1.5B fallback)
+     * **`min_free_ram_for_3b_gib = 3.8 GiB`** (load gate for baseline `3B Q4_K_M`)
+     * **`min_free_ram_for_7b_gib = 7.5 GiB`** (load gate for optional on-demand 7B–8B)
+     * **`critical_free_ram_unload_gib = 1.5 GiB`** (or `system_ram_used_pct >= 92%`) — triggers cooperative safe cancellation and unloads idle/non-critical inference workers (`llama-server`, VLM, STT) to protect `areid`, Tauri UI, and Emergency Stop.
+     * **`concurrency_mutex_floor_gib = 4.5 GiB`** — below this threshold, enforce mutual exclusion between `3B` LLM and heavy STT (`small.en`)/VLM/Playwright workers.
+     * **`idle_unload_ttl_seconds = 300–600`** (5–10 min configurable idle auto-unload).
+   * *All thresholds are provisional, owner-configurable, and must be validated under real application load in Phases 1 & 3.*
+3. **Deferred Local VLM & Open OCR Spacing Issue (`V-02` Conditional):**
+   * Local VLM weight benchmarking (`2B–4B`) is explicitly **deferred to Phase 3** (and must run on-demand with local LLM unloaded first).
+   * The `RapidOCR` whitespace-merging issue on small dark-mode monospace fonts (`A-REISYSTEMSTATUS`) is retained as an **open technical issue** to resolve (e.g., preprocessing/upscaling or alternative OCR engine comparison) before relying on screen OCR in Phases 3–4.
+4. **19–20 GB Target as a Measured Acceptance Gate (`V-04` Conditional):**
+   * The `19–20 GB` initial Windows `install_root/` limit remains a strict **measured acceptance gate** across Phases 1–6, explicitly including final compiled **Tauri v2** binaries and **Playwright Chromium** components (reporting compressed download vs actual installed footprint separately).
+5. **Required Phase 1 Build Toolchain Setup (Before Tauri Development):**
+   * Host currently lacks **`rustc`**, **`cargo`**, and **`cmake`**. Before Tauri v2 desktop development starts in Phase 1, the host requires:
+     * **Rust toolchain (`rustup` / `rustc` / `cargo`)** (`stable-x86_64-pc-windows-msvc`).
+     * **Microsoft C++ Build Tools (MSVC)** + **Windows 10/11 SDK** (and `cmake` if any native crate requires it).
+     * Built-in Windows 11 **WebView2** runtime verification.
+6. **Evidence, Pins & Reproducibility Preservation:**
+   * All Phase 0 evidence is committed in `docs/phase0/` (`llm_bench.json`, `speech_bench.json`, `vision_bench.json`, `concurrent_bench.json`, `footprint_audit.json`, `windows_prereqs.txt`).
+   * **Reproducibility Procedure:**
+     1. Create Python `3.12` venv (`uv venv --python 3.12 .venv` inside `benchmarks/phase0`).
+     2. Install exact pinned CPU-only dependencies via `.\.venv\Scripts\python.exe -m pip install -r requirements-phase0.lock.txt` (enforcing `sqlcipher3-wheels==0.5.7` and `av==15.1.0` / `av>=11,<16`; use IPv4 if `uv` hits IPv6 timeout).
+     3. Verify `pip check` reports zero broken requirements and zero CUDA/torch packages.
+     4. Run `check_windows_prereqs.ps1`, `bench_db.py`, `bench_vision.py`, `bench_speech.py`, `bench_llm.py`, `bench_concurrent.py`, and `measure_footprint.py` in sequence.
+
+---
+
+## 9. Gate Status — Awaiting Phase 1 Authorization
+
+**Phase 0 is closed as `CONDITIONAL PASS`. Phase 1 implementation must NOT begin until the Owner gives explicit authorization.**
