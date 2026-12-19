@@ -1,7 +1,7 @@
 # A-Rei — Unresolved Decisions Register
 
-> **Document Status:** Living Decision Tracker (Planning Phase — No Implementation)  
-> **Last Updated:** 18 December 2026
+> **Document Status:** Living Decision Tracker (Phase 0 Validations Recorded — Ready for Owner Phase 1 Gate Review)  
+> **Last Updated:** 19 December 2026
 
 ---
 
@@ -29,18 +29,18 @@ All foundational architectural decisions (**D-01 through D-10**) are locked in [
 
 ---
 
-## 3. Unresolved Technical Validations (Executed in Phase 0 Before Phase 1 Coding)
+## 3. Phase 0 Technical Validation Outcomes (`V-01` through `V-06`)
 
-These are **empirical hardware, dependency, and packaging validations**—not unmade design choices:
+All Phase 0 empirical validations have been executed on the target Windows 11 laptop (`13th Gen i5-1335U`, `15.69 GiB RAM`, `Intel Iris Xe`). Full measured evidence is recorded in `C:\Projects\A-Rei\docs\phase0\phase0-report.md`.
 
-| ID | Technical Validation Required in Phase 0 | Blocking Gate For |
-| :--- | :--- | :--- |
-| **V-01** | Real-hardware `llama.cpp` benchmarks (CPU `AVX2` vs Intel iGPU `Vulkan`/`OpenVINO`) across 1.5B, 3B–4B, and 7B–8B models: TTFT, tok/s, real RSS, thermals, concurrent load | Locking Phase 1 baseline local model & inference backend |
-| **V-02** | `faster-whisper` (`base`/`small` int8), `openWakeWord`, `Piper`, and local OCR latency & RSS checks on target 16 GB laptop | Locking speech/vision component versions |
-| **V-03** | Windows `SQLCipher` + `FTS5` (+ `sqlite-vec` compatibility) prebuilt wheel/ABI validation + CPU-only `uv` lockfile verification | Phase 1 DB & dependency lock |
-| **V-04** | Clean-install disk measurement (`install_root/` vs compressed download size) against the 19–20 GB constraint | Phase 1 packaging baseline |
-| **V-05** | Startup check of `Ctrl + Alt + F12` vs Intel Graphics hotkey binding on target Windows 11 laptop (`Ctrl + Alt + F11` fallback) | Phase 1 E-Stop hotkey verification |
-| **V-06** | Verification of current Tailscale free-tier limits, cloud provider free-tier API terms/quotas, and Windows Hello biometric/TPM PIN availability | Phase 1 Model Gateway & Phase 5 Sync |
+| ID | Validation Executed in Phase 0 | Measured Result | Status |
+| :--- | :--- | :--- | :---: |
+| **V-01** | `llama.cpp b13465` benchmarks (`1.5B`, `3B` CPU/Vulkan, `7B` CPU) | `3B Q4_K_M`: `11.4–13.4 tok/s` CPU (`3.21–3.28 GiB` RSS), `15.3–15.4 tok/s` warm Vulkan iGPU (`20.7 s` cold shader load). `7B` consumed `7.20 GiB` RSS (`96.2%` sys RAM) — unsafe as default. | **PASS** |
+| **V-02** | Speech (`Piper`, `faster-whisper`, `openWakeWord`), Vision/OCR & Concurrent Stress | All speech/OCR + concurrent `3B` (`3.59 GiB` combined AI RSS) passed after pinning `av>=11,<16`. Local VLM weights deferred to Phase 3; `RapidOCR` merged spacing on tight dark-mode monospace fonts. | **CONDITIONAL PASS** |
+| **V-03** | `SQLCipher` + `FTS5` + `sqlite-vec` + CPU-only `Python 3.12` deps | `sqlcipher3-binary` lacks Windows wheels; **`sqlcipher3-wheels 0.5.7`** + `FTS5` + **`sqlite-vec v0.1.9`** passed. `56` CPU-only packages (`0` CUDA/torch). | **PASS (with fixes)** |
+| **V-04** | Clean Phase 0 footprint vs 19–20 GB constraint | Measured Phase 0 stack = **`3.508 GiB` (`3.77 GB`)**; projected full `install_root/` ~10.5–13.5 GB. Final Tauri + Playwright Chromium sizes gated in Phase 1/4. | **CONDITIONAL PASS** |
+| **V-05** | E-Stop hotkey (`Ctrl+Alt+F12` / `F11`) & Windows DPAPI | Both `Ctrl+Alt+F12` and `Ctrl+Alt+F11` **`AVAILABLE`** via `RegisterHotKey`; DPAPI roundtrip `True`. | **PASS** |
+| **V-06** | Windows Hello, Tailscale free tier & Gemini API terms | Windows Hello **`Available`**. Tailscale Personal Free = `\$0` (6 users, unlimited personal devices; CLI not installed yet). Gemini Free Tier may log/use prompts for training. | **PASS** |
 
 ---
 
