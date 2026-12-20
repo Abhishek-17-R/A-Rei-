@@ -117,15 +117,18 @@
 
 1. **Deterministic Core PEP Authority (No LLM Policy Decisions):**
    * LLM outputs (1.5B, 3B, 7B, or cloud) must **never** independently authorize, evaluate, or downgrade action risk. The deterministic **Core Policy Enforcement Point (PEP)** remains the sole authority for `R1–R4` risk classification and permissions.
-2. **Provisional Real-RAM Governor Thresholds (Configurable & Validated Under Load):**
-   * Based on observed `15.69 GiB` physical RAM and `1.95–4.23 GiB` typical multitasking headroom:
-     * **`min_free_ram_for_1_5b_gib = 2.8 GiB`** (load gate for 1.5B fallback)
-     * **`min_free_ram_for_3b_gib = 3.8 GiB`** (load gate for baseline `3B Q4_K_M`)
-     * **`min_free_ram_for_7b_gib = 7.5 GiB`** (load gate for optional on-demand 7B–8B)
-     * **`critical_free_ram_unload_gib = 1.5 GiB`** (or `system_ram_used_pct >= 92%`) — triggers cooperative safe cancellation and unloads idle/non-critical inference workers (`llama-server`, VLM, STT) to protect `areid`, Tauri UI, and Emergency Stop.
-     * **`concurrency_mutex_floor_gib = 4.5 GiB`** — below this threshold, enforce mutual exclusion between `3B` LLM and heavy STT (`small.en`)/VLM/Playwright workers.
+2. **Provisional Real-RAM Governor Admission Formula & Thresholds (Configurable & Validated Under Load):**
+   * **Admission Formula:** Every local model load must satisfy:
+     $$\text{Required Available RAM} \ge \text{Measured Peak Model RSS} + \text{Critical Free-RAM Reserve} + \text{Configurable Core/UI/Runtime Headroom}$$
+   * **Provisional Reference Margin:** `critical_free_ram_reserve = 1.50 GiB` + `core_ui_runtime_headroom = 0.50 GiB` (`2.00 GiB` combined non-model safety buffer when Core/UI/runtime headroom is not already resident; `1.50 GiB` reserve once Core/UI are already running):
+     * **`7B Q4_K_M` (`7.20 GiB` measured peak RSS): DISABLED BY DEFAULT** on the current 16 GB laptop. Even with an explicit owner override, formula admission requires **`~9.20 GiB` available RAM** (`7.20 + 1.50 + 0.50 GiB`), preventing silent swap exhaustion.
+     * **`3B Q4_K_M` (`3.21 GiB` CPU `2K` / `3.28 GiB` CPU `4K` measured peak RSS): `~5.30 GiB` available RAM** (`3.28 + 1.50 + 0.50 GiB`, or `~4.80 GiB` once Core/UI are already running). *Operational implication:* Because active desktop workloads with Chrome + Antigravity open measured `1.95–4.23 GiB` available RAM, the Governor must **reject `3B` loads when headroom falls short**, suggest closing heavy apps or routing to cloud/`1.5B` fallback, rather than thrashing Windows pagefile.
+     * **`1.5B Q4_K_M` (`1.64 GiB` measured peak RSS): `~3.65 GiB` available RAM** (`1.64 + 1.50 + 0.50 GiB`).
+     * **`critical_free_ram_unload_gib = 1.50 GiB`** (or `system_ram_used_pct >= 92%`) — triggers cooperative safe cancellation and unloads idle/non-critical inference workers (`llama-server`, VLM, STT) to protect `areid`, Tauri UI, and Emergency Stop.
+     * **`concurrency_mutex_floor_gib = 5.80 GiB`** — below this threshold, enforce mutual exclusion between `3B` LLM and concurrent speech/OCR/VLM/Playwright workers (`~0.40 GiB+`).
      * **`idle_unload_ttl_seconds = 300–600`** (5–10 min configurable idle auto-unload).
-   * *All thresholds are provisional, owner-configurable, and must be validated under real application load in Phases 1 & 3.*
+   * **Enforcement Rules:** The RAM Governor must deterministically reject unsafe loads before spawning workers and support cooperative safe cancellation/unloading under memory pressure.
+   * *All numeric thresholds above are **provisional**, owner-configurable, and must be validated under realistic system workloads in Phases 1 & 3.*
 3. **Deferred Local VLM & Open OCR Spacing Issue (`V-02` Conditional):**
    * Local VLM weight benchmarking (`2B–4B`) is explicitly **deferred to Phase 3** (and must run on-demand with local LLM unloaded first).
    * The `RapidOCR` whitespace-merging issue on small dark-mode monospace fonts (`A-REISYSTEMSTATUS`) is retained as an **open technical issue** to resolve (e.g., preprocessing/upscaling or alternative OCR engine comparison) before relying on screen OCR in Phases 3–4.

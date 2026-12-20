@@ -39,6 +39,11 @@
   2. **Safe Cancellation Before Unload:** Workers receive cooperative safe-cancellation signals before unloading/termination so files and state never corrupt.
   3. **Actual OS Memory Monitoring:** Track real process RSS/working-set and live free system RAM rather than relying solely on static estimated model sizes.
   4. **Configurability & Recovery:** Support owner-configurable thresholds, unload timeouts, and graceful recovery/reload after memory pressure subsides.
+* **Phase 0 Calibrated Admission Formula & Provisional Thresholds:**
+  * **Admission Formula:** `Required Available RAM >= Measured Peak Model RSS + Critical Free-RAM Reserve + Configurable Core/UI/Runtime Headroom`.
+  * **7B–8B Models (`7.20 GiB` measured RSS):** **Disabled by default** on the 16 GB laptop (manual override would require `~9.20 GiB` available RAM under `1.50 GiB` critical reserve + `0.50 GiB` Core/UI headroom).
+  * **3B Baseline (`3.21–3.28 GiB` measured CPU RSS):** Provisional **`~5.30 GiB`** available RAM (`~4.80 GiB` once Core/UI are already resident). Must reject unsafe loads when heavy background apps drop free RAM below threshold (e.g., `1.95–4.23 GiB` observed), offering cloud/1.5B fallback (`~3.65 GiB` admission) or closing apps instead of swapping.
+  * *All thresholds remain provisional and configurable until validated under realistic workloads in Phases 1 & 3.*
 
 ---
 
