@@ -1,0 +1,81 @@
+"""Windows Security Bridge & Authenticated Named Pipe-to-ASGI Transport (M1.1)."""
+from .asgi_pipe import BridgeResponse, NamedPipeASGIServer, NamedPipeASGITransportClient, invoke_asgi_app
+from .dpapi import protect_bytes, unprotect_bytes, zero_bytearray
+from .errors import (
+    BridgeSecurityError,
+    ClientIdentityError,
+    HelloUnavailableError,
+    MalformedFrameError,
+    PipeAuthError,
+    PipeSecurityError,
+    ReplayDetectedError,
+    SessionExpiredError,
+    VaultError,
+)
+from .hello import (
+    HelloReadinessState,
+    HelloStatus,
+    VerificationOutcome,
+    check_hello_status,
+    check_hello_status_sync,
+    map_availability,
+    map_verification_result,
+    request_step_up_auth,
+)
+from .hotkeys import HotkeyProbeResult, probe_hotkey
+from .pipe_auth import MAX_FRAME_BYTES, PROTOCOL_VERSION, PipeSession
+from .pipe_security import (
+    ClientIdentity,
+    build_owner_only_security_attributes,
+    create_secure_named_pipe,
+    default_pipe_name,
+    get_current_owner_sid,
+    get_owner_sid_string,
+    get_pipe_client_pid,
+    inspect_handle_dacl_sids,
+    verify_pipe_client_identity,
+)
+from .vault import MAX_CREDENTIAL_BLOB_BYTES, CredentialVault
+
+__all__ = [
+    "BridgeResponse",
+    "BridgeSecurityError",
+    "ClientIdentity",
+    "ClientIdentityError",
+    "CredentialVault",
+    "HelloReadinessState",
+    "HelloStatus",
+    "HelloUnavailableError",
+    "HotkeyProbeResult",
+    "MAX_CREDENTIAL_BLOB_BYTES",
+    "MAX_FRAME_BYTES",
+    "MalformedFrameError",
+    "NamedPipeASGIServer",
+    "NamedPipeASGITransportClient",
+    "PROTOCOL_VERSION",
+    "PipeAuthError",
+    "PipeSecurityError",
+    "PipeSession",
+    "ReplayDetectedError",
+    "SessionExpiredError",
+    "VaultError",
+    "VerificationOutcome",
+    "build_owner_only_security_attributes",
+    "check_hello_status",
+    "check_hello_status_sync",
+    "create_secure_named_pipe",
+    "default_pipe_name",
+    "get_current_owner_sid",
+    "get_owner_sid_string",
+    "get_pipe_client_pid",
+    "inspect_handle_dacl_sids",
+    "invoke_asgi_app",
+    "map_availability",
+    "map_verification_result",
+    "probe_hotkey",
+    "protect_bytes",
+    "request_step_up_auth",
+    "unprotect_bytes",
+    "verify_pipe_client_identity",
+    "zero_bytearray",
+]
