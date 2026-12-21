@@ -1,8 +1,9 @@
-﻿annotated-doc==0.0.7
+﻿# Reproducible CPU-only third-party lockfile (generated via pip freeze --exclude-editable)
+# Install alongside editable Core package from repo root:
+#   pip install -r core/requirements-phase1.lock.txt --no-deps && pip install --no-deps -e ./core
+annotated-doc==0.0.7
 annotated-types==0.8.0
 anyio==4.16.0
-# Editable Git install with no remote (arei-core==0.1.0)
--e c:\projects\a-rei\core
 certifi==2026.11.20
 colorama==0.4.6
 fastapi==0.168.3
