@@ -12,7 +12,7 @@
 ### In Scope (Phase 1 Only)
 * **`areid` Core Daemon (`core/`, Python 3.12+ `FastAPI`/`asyncio`):** Central PEP (`R1–R4` deterministic risk classifier, `ExecutionTicket` minting), Tier 1–3 Auth, `ORK → DEK_audit` key hierarchy + Offline Master Recovery Key onboarding ceremony, `sqlcipher3-wheels` tamper-evident Audit Log, Secret Redaction Filter, real-RSS RAM Governor, In-House Model Gateway (`llama-server` `3B Q4_K_M` baseline + optional `1.5B` & optional Vulkan toggle + Google Gemini API + OpenAI-compatible adapter), conversational Task Orchestrator, and out-of-band Emergency Stop controller.
 * **Windows Security Bridge (`core/.../windows_bridge/`):** Owner-SID DACL Windows Named Pipe (`\\.\pipe\arei-core-<sid>`) with Named Pipe-to-ASGI transport, DPAPI/Credential Manager vault, `UserConsentVerifier` (Windows Hello) + `CredUI` fallback, Job Objects, and Win32 hotkey probe.
-* **Windows Desktop UI (`desktop/`, Tauri v2 + `React + TypeScript + Vite`):** Authenticated Named Pipe client, text chat workspace, provider/API-key onboarding, isolated native Tier 2 confirmation modal, first-run Offline Recovery Key ceremony UI, visible tray + header E-Stop, and Rust global hotkey listener (`Ctrl+Alt+F12` primary / `Ctrl+Alt+F11` fallback + startup conflict banner).
+* **Windows Desktop UI (`apps/desktop/`, Tauri v2 + `React + TypeScript + Vite`):** Authenticated Named Pipe client, text chat workspace, provider/API-key onboarding, isolated native Tier 2 confirmation modal, first-run Offline Recovery Key ceremony UI, visible tray + header E-Stop, and Rust global hotkey listener (`Ctrl+Alt+F12` primary / `Ctrl+Alt+F11` fallback + startup conflict banner).
 
 ### Explicitly Out of Scope (Deferred to Phases 2–6)
 * M1–M4 long-term memory capture, Pending Approval Queue (30-day expiry), workspace file/dev tools, backup/restore tombstones (**Phase 2**).
@@ -26,7 +26,7 @@
 ## 2. Milestones, Security Clarifications & Acceptance Criteria
 
 ### **M1.0 — Windows Toolchain Setup & Project Scaffolding**
-* **Scope:** Install **Rust (`rustup`, `stable-x86_64-pc-windows-msvc`)**, **MSVC C++ Build Tools + Windows 10/11 SDK** (if missing), verify **WebView2** runtime, scaffold `core/`, `desktop/`, `tests/`, and `packaging/`, and lock Phase 1 CPU-only Python 3.12 dependencies (`sqlcipher3-wheels==0.5.7`, zero CUDA/`torch`).
+* **Scope:** Install **Rust (`rustup`, `stable-x86_64-pc-windows-msvc`)**, **MSVC C++ Build Tools + Windows 10/11 SDK** (if missing), verify **WebView2** runtime, scaffold `core/`, `apps/desktop/`, `tests/`, and `packaging/`, and lock Phase 1 CPU-only Python 3.12 dependencies (`sqlcipher3-wheels==0.5.7`, zero CUDA/`torch`).
 * **Acceptance Criteria:**
   * `rustc --version`, `cargo --version`, and `cargo check` pass on minimal Tauri v2 shell.
   * `core` Python 3.12 venv passes `pip check` with **0** CUDA/`torch`/`nvidia` wheels.

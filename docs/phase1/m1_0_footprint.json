@@ -1,0 +1,11 @@
+{
+  "c_drive_used_bytes": 459403788288,
+  "c_drive_free_bytes": 28640178176,
+  "c_drive_free_gib": 26.67,
+  "sizes_mb": {
+    "core_venv_mb": 68.02,
+    "desktop_node_modules_mb": 90.65,
+    "desktop_dist_mb": 0.21,
+    "desktop_src_tauri_target_mb": 847.15
+  }
+}
