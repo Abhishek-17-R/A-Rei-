@@ -222,6 +222,9 @@ def _read_exact(handle: int, n_bytes: int) -> bytes:
             # ERROR_BROKEN_PIPE (109), ERROR_PIPE_NOT_CONNECTED (233), ERROR_NO_DATA (232)
             if exc.winerror in (109, 232, 233):
                 raise EOFError("Named Pipe closed by peer.") from exc
+            # ERROR_OPERATION_ABORTED (995) when CancelIoEx aborts stalled/shutdown read
+            if exc.winerror == 995:
+                raise PipeAuthError("Named Pipe read aborted or timed out.") from exc
             raise MalformedFrameError(f"Pipe ReadFile failed (win32={exc.winerror}).") from exc
         if hr != 0 and hr != 234:  # ERROR_MORE_DATA = 234
             raise MalformedFrameError(f"Pipe ReadFile failed (hr={hr}).")

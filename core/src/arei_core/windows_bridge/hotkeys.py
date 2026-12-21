@@ -4,7 +4,7 @@ from __future__ import annotations
 import ctypes
 from dataclasses import dataclass
 
-_USER32 = ctypes.windll.user32
+_USER32 = ctypes.WinDLL("user32", use_last_error=True)
 
 MOD_ALT = 0x0001
 MOD_CONTROL = 0x0002

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+import binascii
 import os
 import win32cred
 import pywintypes
@@ -62,7 +63,10 @@ class CredentialVault:
             raw_text = (
                 blob.decode("utf-16-le") if isinstance(blob, (bytes, bytearray)) else str(blob)
             )
-            return base64.urlsafe_b64decode(raw_text.encode("ascii"))
+            try:
+                return base64.b64decode(raw_text.encode("ascii"), altchars=b"-_", validate=True)
+            except (binascii.Error, ValueError, UnicodeError) as exc:
+                raise VaultError("Stored credential payload is malformed.") from exc
         except pywintypes.error as exc:
             # ERROR_NOT_FOUND = 1168
             if exc.winerror == 1168:

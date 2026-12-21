@@ -3,13 +3,16 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import ctypes
+from ctypes import wintypes
 import hmac
+import logging
 import secrets
 import threading
 import time
 from dataclasses import dataclass
 from typing import Any, Callable
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 import win32api
 import win32con
@@ -34,6 +37,12 @@ from .pipe_auth import (
 )
 from .pipe_security import create_secure_named_pipe, verify_pipe_client_identity
 
+_LOGGER = logging.getLogger("arei_core.windows_bridge.asgi_pipe")
+_KERNEL32 = ctypes.WinDLL("kernel32", use_last_error=True)
+_KERNEL32.CancelIoEx.argtypes = [wintypes.HANDLE, ctypes.c_void_p]
+_KERNEL32.CancelIoEx.restype = wintypes.BOOL
+DEFAULT_HANDSHAKE_TIMEOUT_S = 10.0
+
 
 @dataclass(frozen=True)
 class BridgeResponse:
@@ -54,6 +63,9 @@ async def invoke_asgi_app(
 ) -> BridgeResponse:
     """Invoke an ASGI 3.0 application directly from an authenticated pipe request."""
     path_only, _, query_str = full_path.partition("?")
+    # ASGI 3.0 semantics: path is percent-decoded UTF-8 str; raw_path & query_string are ASCII bytes.
+    raw_path_bytes = quote(path_only, safe="/%:@!$&'()*+,;=-._~").encode("ascii")
+    raw_query_bytes = quote(query_str, safe="=&+%/:?@!$'()*,;~-._").encode("ascii")
     raw_headers = [
         (k.lower().encode("latin-1"), v.encode("latin-1")) for k, v in headers.items()
     ]
@@ -67,8 +79,8 @@ async def invoke_asgi_app(
         "method": method.upper(),
         "scheme": "arei-pipe",
         "path": unquote(path_only),
-        "raw_path": path_only.encode("ascii"),
-        "query_string": query_str.encode("ascii"),
+        "raw_path": raw_path_bytes,
+        "query_string": raw_query_bytes,
         "root_path": "",
         "headers": raw_headers,
         "client": (f"pid:{session.client_pid}", 0),
@@ -132,6 +144,7 @@ class NamedPipeASGIServer:
         session_ttl_s: float = DEFAULT_SESSION_TTL_S,
         idle_timeout_s: float = DEFAULT_IDLE_TIMEOUT_S,
         max_skew_ms: int = DEFAULT_MAX_SKEW_MS,
+        handshake_timeout_s: float = DEFAULT_HANDSHAKE_TIMEOUT_S,
         now_fn: Callable[[], float] = time.time,
     ) -> None:
         if len(bootstrap_secret) < 16:
@@ -143,6 +156,7 @@ class NamedPipeASGIServer:
         self._session_ttl_s = session_ttl_s
         self._idle_timeout_s = idle_timeout_s
         self._max_skew_ms = max_skew_ms
+        self._handshake_timeout_s = handshake_timeout_s
         self._now_fn = now_fn
 
         self._stop_event = threading.Event()
@@ -152,6 +166,14 @@ class NamedPipeASGIServer:
         self._startup_error: BaseException | None = None
         self._loop: asyncio.AbstractEventLoop | None = None
         self._first_instance_pending = True
+        self._worker_threads: list[threading.Thread] = []
+        self._active_handles_lock = threading.Lock()
+        self._active_handles: dict[int, threading.Lock] = {}
+
+    @property
+    def active_worker_count(self) -> int:
+        """Return count of currently alive worker threads (for resource monitoring/tests)."""
+        return sum(1 for t in self._worker_threads if t.is_alive())
 
     def start(self, timeout_s: float = 5.0) -> None:
         """Start the Named Pipe server in a background thread with its own asyncio loop."""
@@ -172,9 +194,22 @@ class NamedPipeASGIServer:
         if self._startup_error is not None:
             raise self._startup_error
 
+    def _cancel_handle_io(self, raw_handle: int, handle_lock: threading.Lock) -> None:
+        """Safely cancel pending synchronous Win32 pipe I/O while handle is still open."""
+        with handle_lock:
+            if raw_handle in self._active_handles:
+                try:
+                    _KERNEL32.CancelIoEx(wintypes.HANDLE(raw_handle), None)
+                except Exception:
+                    pass
+
     def stop(self, timeout_s: float = 3.0) -> None:
-        """Signal shutdown, wake pending ConnectNamedPipe, and join background thread."""
+        """Signal shutdown, cancel active blocking I/O, wake ConnectNamedPipe, and join threads."""
         self._stop_event.set()
+        with self._active_handles_lock:
+            active_items = list(self._active_handles.items())
+        for raw_h, h_lock in active_items:
+            self._cancel_handle_io(raw_h, h_lock)
         try:
             # Wake blocking ConnectNamedPipe cleanly from current owner process.
             h = win32file.CreateFile(
@@ -221,7 +256,7 @@ class NamedPipeASGIServer:
 
         self._ready_event.set()
         pending_pipe: int | None = first_pipe
-        worker_threads: list[threading.Thread] = []
+        self._worker_threads = []
 
         try:
             while not self._stop_event.is_set():
@@ -244,21 +279,24 @@ class NamedPipeASGIServer:
                     win32api.CloseHandle(pipe_handle)
                     break
 
+                # Prune completed worker threads to prevent unbounded list growth.
+                self._worker_threads = [w for w in self._worker_threads if w.is_alive()]
                 t = threading.Thread(
                     target=self._handle_connection,
                     args=(pipe_handle, loop),
                     daemon=True,
                 )
+                self._worker_threads.append(t)
                 t.start()
-                worker_threads.append(t)
         finally:
             if pending_pipe is not None:
                 try:
                     win32api.CloseHandle(pending_pipe)
                 except Exception:
                     pass
-            for t in worker_threads:
+            for t in self._worker_threads:
                 t.join(timeout=1.0)
+            self._worker_threads.clear()
             if loop.is_running():
                 loop.call_soon_threadsafe(loop.stop)
             if self._loop_thread is not None:
@@ -267,22 +305,42 @@ class NamedPipeASGIServer:
 
     def _handle_connection(self, pipe_handle: int, loop: asyncio.AbstractEventLoop) -> None:
         session: PipeSession | None = None
+        raw_handle = int(pipe_handle)
+        handle_lock = threading.Lock()
+        with self._active_handles_lock:
+            self._active_handles[raw_handle] = handle_lock
+
+        hs_timer: threading.Timer | None = None
         try:
             identity = verify_pipe_client_identity(
                 pipe_handle,
                 allowed_executable_paths=self._allowed_exes or None,
             )
-            session = perform_server_handshake(
-                pipe_handle,
-                self.pipe_name,
-                self._bootstrap_secret,
-                client_pid=identity.pid,
-                client_sid=identity.sid,
-                client_exe=identity.executable_path,
-                session_ttl_s=self._session_ttl_s,
-                idle_timeout_s=self._idle_timeout_s,
-                now_fn=self._now_fn,
-            )
+            if self._handshake_timeout_s > 0:
+                hs_timer = threading.Timer(
+                    self._handshake_timeout_s,
+                    self._cancel_handle_io,
+                    args=(raw_handle, handle_lock),
+                )
+                hs_timer.daemon = True
+                hs_timer.start()
+
+            try:
+                session = perform_server_handshake(
+                    pipe_handle,
+                    self.pipe_name,
+                    self._bootstrap_secret,
+                    client_pid=identity.pid,
+                    client_sid=identity.sid,
+                    client_exe=identity.executable_path,
+                    session_ttl_s=self._session_ttl_s,
+                    idle_timeout_s=self._idle_timeout_s,
+                    now_fn=self._now_fn,
+                )
+            finally:
+                if hs_timer is not None:
+                    hs_timer.cancel()
+
             while not self._stop_event.is_set():
                 try:
                     frame = read_frame(pipe_handle)
@@ -342,6 +400,7 @@ class NamedPipeASGIServer:
                     },
                 )
         except BridgeSecurityError as sec_err:
+            _LOGGER.warning("Pipe connection rejected: %s", type(sec_err).__name__)
             try:
                 write_frame(
                     pipe_handle,
@@ -353,21 +412,38 @@ class NamedPipeASGIServer:
                 )
             except Exception:
                 pass
-        except Exception:
-            pass
+        except Exception as exc:
+            # Never log raw exception details/payloads that could contain sensitive data.
+            _LOGGER.error("Unexpected pipe bridge error: %s", type(exc).__name__)
+            try:
+                write_frame(
+                    pipe_handle,
+                    {
+                        "type": "error",
+                        "error_code": "InternalBridgeError",
+                        "detail": "Internal transport error.",
+                    },
+                )
+            except Exception:
+                pass
         finally:
-            try:
-                win32file.FlushFileBuffers(pipe_handle)
-            except Exception:
-                pass
-            try:
-                win32pipe.DisconnectNamedPipe(pipe_handle)
-            except Exception:
-                pass
-            try:
-                win32api.CloseHandle(pipe_handle)
-            except Exception:
-                pass
+            if hs_timer is not None:
+                hs_timer.cancel()
+            with handle_lock:
+                with self._active_handles_lock:
+                    self._active_handles.pop(raw_handle, None)
+                try:
+                    win32file.FlushFileBuffers(pipe_handle)
+                except Exception:
+                    pass
+                try:
+                    win32pipe.DisconnectNamedPipe(pipe_handle)
+                except Exception:
+                    pass
+                try:
+                    win32api.CloseHandle(pipe_handle)
+                except Exception:
+                    pass
 
 
 class NamedPipeASGITransportClient:

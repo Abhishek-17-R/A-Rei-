@@ -7,8 +7,10 @@ import secrets
 import struct
 import sys
 import threading
+import time
 
 import pytest
+from fastapi import FastAPI, Request
 import win32api
 import win32con
 import win32file
@@ -378,4 +380,99 @@ def test_concurrent_authenticated_sessions_isolated() -> None:
     finally:
         c1.close()
         c2.close()
+        server.stop()
+
+
+def test_non_ascii_asgi_raw_path_and_internal_error_sanitized() -> None:
+    app = FastAPI()
+
+    @app.get("/v1/probe/{item}")
+    async def unicode_route(item: str, request: Request, q: str = "") -> dict[str, object]:
+        return {
+            "item": item,
+            "q": q,
+            "raw_path_ascii": request.scope["raw_path"].decode("ascii"),
+            "query_bytes": request.scope["query_string"].decode("ascii"),
+        }
+
+    @app.get("/v1/probe-boom")
+    async def boom_route() -> dict[str, str]:
+        raise RuntimeError("sensitive-internal-secret-do-not-leak")
+
+    pipe_name = _unique_test_pipe()
+    secret = secrets.token_bytes(32)
+    server = NamedPipeASGIServer(
+        asgi_app=app,
+        pipe_name=pipe_name,
+        bootstrap_secret=secret,
+    )
+    server.start()
+    client = NamedPipeASGITransportClient(pipe_name, secret)
+    try:
+        client.connect()
+
+        resp = client.request("GET", "/v1/probe/café?q=naïve")
+        assert resp.status_code == 200
+        body = json.loads(resp.body)
+        assert body["item"] == "café"
+        assert body["q"] == "naïve"
+        assert body["raw_path_ascii"] == "/v1/probe/caf%C3%A9"
+        assert body["query_bytes"] == "q=na%C3%AFve"
+
+        # Unexpected handler exception must return safe InternalBridgeError and drop session cleanly
+        err_frame = client.send_raw_frame(client.build_signed_request("GET", "/v1/probe-boom"))
+        assert err_frame["type"] == "error"
+        assert err_frame["error_code"] == "InternalBridgeError"
+        assert "sensitive-internal-secret-do-not-leak" not in err_frame["detail"]
+    finally:
+        client.close()
+        server.stop()
+
+
+def test_worker_thread_pruning_and_stalled_handshake_timeout() -> None:
+    pipe_name = _unique_test_pipe()
+    secret = secrets.token_bytes(32)
+    server = NamedPipeASGIServer(
+        asgi_app=create_bridge_probe_app(),
+        pipe_name=pipe_name,
+        bootstrap_secret=secret,
+        handshake_timeout_s=0.3,
+    )
+    server.start()
+    try:
+        # Rapid connect/disconnect cycles must prune completed worker threads
+        for _ in range(4):
+            c = NamedPipeASGITransportClient(pipe_name, secret)
+            c.connect()
+            assert c.request("GET", "/v1/bridge/health").status_code == 200
+            c.close()
+
+        deadline = time.monotonic() + 2.0
+        while time.monotonic() < deadline and server.active_worker_count > 0:
+            time.sleep(0.05)
+        assert server.active_worker_count == 0
+
+        # Stalled client sends nothing after reading challenge -> server aborts handshake cleanly
+        stalled = win32file.CreateFile(
+            pipe_name, win32con.GENERIC_READ | win32con.GENERIC_WRITE, 0, None, win32con.OPEN_EXISTING, 0, None
+        )
+        try:
+            challenge = read_frame(stalled)
+            assert challenge["type"] == "challenge"
+            time.sleep(0.45)
+            err = read_frame(stalled)
+            assert err["type"] == "error" and err["error_code"] == "PipeAuthError"
+            with pytest.raises(EOFError):
+                read_frame(stalled)
+        finally:
+            win32api.CloseHandle(stalled)
+
+        # Valid client still succeeds afterward
+        c_ok = NamedPipeASGITransportClient(pipe_name, secret)
+        c_ok.connect()
+        try:
+            assert c_ok.request("GET", "/v1/bridge/health").status_code == 200
+        finally:
+            c_ok.close()
+    finally:
         server.stop()

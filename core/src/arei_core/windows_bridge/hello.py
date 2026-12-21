@@ -22,6 +22,8 @@ from winrt.windows.security.credentials.ui import (
     UserConsentVerifierAvailability,
 )
 
+from .pipe_security import get_current_owner_sid
+
 
 class HelloReadinessState(StrEnum):
     """Distinguishes hardware/API availability from owner enrollment."""
@@ -157,8 +159,9 @@ async def request_step_up_auth(
         return VerificationOutcome.DEVICE_UNAVAILABLE, status
 
     # Fallback to Windows CredUI prompt + OS LogonUser verification (never auto-trusts input).
+    token = None
     try:
-        current_user = os.environ.get("USERNAME", "")
+        current_user = win32api.GetUserName()
         user, password, _save = win32cred.CredUIPromptForCredentials(
             TargetName="A-Rei-Owner-StepUp",
             Flags=(
@@ -180,7 +183,14 @@ async def request_step_up_auth(
             win32con.LOGON32_LOGON_INTERACTIVE,
             win32con.LOGON32_PROVIDER_DEFAULT,
         )
-        win32api.CloseHandle(token)
+        # Verify the authenticated Windows logon token belongs to the actual Core Owner SID.
+        logon_sid, _attrs = win32security.GetTokenInformation(token, win32security.TokenUser)
+        owner_sid = get_current_owner_sid()
+        if (
+            win32security.ConvertSidToStringSid(logon_sid)
+            != win32security.ConvertSidToStringSid(owner_sid)
+        ):
+            return VerificationOutcome.FAILED, status
         return VerificationOutcome.VERIFIED_OS_FALLBACK, status
     except Exception as exc:
         # ERROR_CANCELLED = 1223
@@ -188,3 +198,9 @@ async def request_step_up_auth(
         if win_err == 1223:
             return VerificationOutcome.CANCELED, status
         return VerificationOutcome.FAILED, status
+    finally:
+        if token is not None:
+            try:
+                win32api.CloseHandle(token)
+            except Exception:
+                pass

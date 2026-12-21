@@ -98,7 +98,7 @@ def create_secure_named_pipe(
     buffer_size: int = 65536,
 ) -> int:
     """Create a local Windows Named Pipe enforcing Owner-SID DACL and remote-client rejection."""
-    if not pipe_name.startswith(r"\\.\pipe\\") and not pipe_name.startswith("\\\\.\\pipe\\"):
+    if not pipe_name.startswith("\\\\.\\pipe\\"):
         raise PipeSecurityError("Named Pipe path must be strictly local (\\\\.\\pipe\\...).")
 
     open_mode = win32con.PIPE_ACCESS_DUPLEX if hasattr(win32con, "PIPE_ACCESS_DUPLEX") else win32pipe.PIPE_ACCESS_DUPLEX
