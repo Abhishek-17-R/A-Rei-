@@ -19,7 +19,13 @@ import win32con
 import win32file
 import win32pipe
 
-from .errors import BridgeSecurityError, ClientIdentityError, MalformedFrameError, PipeAuthError
+from .errors import (
+    BridgeSecurityError,
+    ClientIdentityError,
+    MalformedFrameError,
+    PipeAuthError,
+    SessionExpiredError,
+)
 from .pipe_auth import (
     DEFAULT_IDLE_TIMEOUT_S,
     DEFAULT_MAX_SKEW_MS,
@@ -146,6 +152,8 @@ class NamedPipeASGIServer:
         max_skew_ms: int = DEFAULT_MAX_SKEW_MS,
         handshake_timeout_s: float = DEFAULT_HANDSHAKE_TIMEOUT_S,
         now_fn: Callable[[], float] = time.time,
+        session_revocation_check: Callable[[str], bool] | None = None,
+        on_session_created: Callable[[PipeSession], None] | None = None,
     ) -> None:
         if len(bootstrap_secret) < 16:
             raise ValueError("bootstrap_secret must be at least 16 bytes.")
@@ -158,6 +166,8 @@ class NamedPipeASGIServer:
         self._max_skew_ms = max_skew_ms
         self._handshake_timeout_s = handshake_timeout_s
         self._now_fn = now_fn
+        self._session_revocation_check = session_revocation_check
+        self._on_session_created = on_session_created
 
         self._stop_event = threading.Event()
         self._accept_thread: threading.Thread | None = None
@@ -341,6 +351,9 @@ class NamedPipeASGIServer:
                 if hs_timer is not None:
                     hs_timer.cancel()
 
+            if self._on_session_created is not None:
+                self._on_session_created(session)
+
             while not self._stop_event.is_set():
                 try:
                     frame = read_frame(pipe_handle)
@@ -348,6 +361,11 @@ class NamedPipeASGIServer:
                     break
 
                 try:
+                    if (
+                        self._session_revocation_check is not None
+                        and self._session_revocation_check(session.session_id)
+                    ):
+                        raise SessionExpiredError("Pipe session has been revoked by Core.")
                     seq, method, path, clean_headers, body_bytes = session.validate_and_advance(
                         frame,
                         now=self._now_fn(),
