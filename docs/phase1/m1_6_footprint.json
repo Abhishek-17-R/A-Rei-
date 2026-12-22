@@ -1,0 +1,47 @@
+{
+  "c_drive_free_bytes": 27481829376,
+  "c_drive_free_gib": 25.594,
+  "cpu_only_dependency_gate": {
+    "package_count": 34,
+    "forbidden_gpu_packages": []
+  },
+  "release_executable": {
+    "path": "C:\\Projects\\A-Rei\\apps\\desktop\\src-tauri\\target\\release\\desktop.exe",
+    "bytes": 4910080,
+    "mb": 4.68
+  },
+  "components_bytes": {
+    "release_desktop_exe": 4910080,
+    "desktop_frontend_dist": 240628,
+    "core_python_venv": 84398378,
+    "core_source_and_lock": 538407,
+    "llama_cpp_cpu_runtime": 72561437,
+    "llama_cpp_vulkan_optional": 80475421,
+    "model_qwen2_5_3b_q4_k_m_baseline": 2104932768,
+    "model_qwen2_5_1_5b_q4_k_m_optional": 1117320736
+  },
+  "components_mb": {
+    "release_desktop_exe_mb": 4.68,
+    "desktop_frontend_dist_mb": 0.23,
+    "core_python_venv_mb": 80.49,
+    "core_source_and_lock_mb": 0.51,
+    "llama_cpp_cpu_runtime_mb": 69.2,
+    "llama_cpp_vulkan_optional_mb": 76.75,
+    "model_qwen2_5_3b_q4_k_m_baseline_mb": 2007.42,
+    "model_qwen2_5_1_5b_q4_k_m_optional_mb": 1065.56
+  },
+  "footprint_summary": {
+    "compressed_runtime_zip_mb": 50.54,
+    "compressed_phase1_with_3b_download_gib": 2.01,
+    "mandatory_phase1_installed_bytes": 2267581698,
+    "mandatory_phase1_installed_gib": 2.112,
+    "installed_plus_reserves_5_5gib_total_gib": 7.612,
+    "target_ceiling_gib": 20.0,
+    "within_20_gb_target": true
+  },
+  "dev_workspace_artifacts_excluded_from_install_root_mb": {
+    "desktop_node_modules_mb": 90.65,
+    "desktop_target_debug_mb": 3679.27,
+    "desktop_target_release_total_mb": 1442.27
+  }
+}
